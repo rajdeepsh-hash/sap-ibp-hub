@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP IBP Learning Hub</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1923; color: #e0e0e0; line-height: 1.6; }
+  
+  /* Header */
+  .header { background: linear-gradient(135deg, #1a2a3a 0%, #0d1b2a 100%); padding: 20px 40px; border-bottom: 2px solid #0078d4; display: flex; align-items: center; gap: 15px; }
+  .header h1 { font-size: 1.5rem; color: #0078d4; }
+  .header .subtitle { color: #8899aa; font-size: 0.85rem; }
+  
+  /* Nav */
+  .nav { background: #1a2a3a; padding: 10px 40px; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #2a3a4a; }
+  .nav button { background: transparent; border: 1px solid #2a4a6a; color: #8899aa; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+  .nav button:hover, .nav button.active { background: #0078d4; color: white; border-color: #0078d4; }
+  
+  /* Main */
+  .main { padding: 30px 40px; max-width: 1200px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  
+  /* Cards */
+  .card { background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 10px; padding: 24px; margin-bottom: 20px; transition: border-color 0.2s; }
+  .card:hover { border-color: #0078d4; }
+  .card h2 { color: #0078d4; margin-bottom: 12px; font-size: 1.2rem; }
+  .card h3 { color: #5dade2; margin: 15px 0 8px; font-size: 1rem; }
+  
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem; }
+  th { background: #0d2137; color: #0078d4; padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 8px 14px; border-bottom: 1px solid #1e3045; }
+  tr:hover td { background: #1e3045; }
+  
+  /* Flow diagram */
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 30px 0; }
+  .flow-box { background: linear-gradient(135deg, #0d2137, #1a3a5c); border: 1px solid #0078d4; border-radius: 10px; padding: 16px 22px; text-align: center; min-width: 140px; }
+  .flow-box .icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .flow-box .label { font-weight: 600; color: #5dade2; }
+  .flow-box .desc { font-size: 0.75rem; color: #8899aa; margin-top: 4px; }
+  .flow-arrow { color: #0078d4; font-size: 1.5rem; font-weight: bold; }
+  
+  /* Tags */
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; margin: 2px; }
+  .tag-blue { background: #0d3d6b; color: #5dade2; }
+  .tag-green { background: #0d4d3d; color: #5dd8a0; }
+  .tag-orange { background: #4d3d0d; color: #d8a05d; }
+  
+  /* Filter */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-row select, .filter-row input { background: #1a2a3a; border: 1px solid #2a4a6a; color: #e0e0e0; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; }
+  .filter-row input { width: 250px; }
+  
+  /* Progress */
+  .progress-bar { background: #1a3045; border-radius: 8px; height: 10px; margin: 6px 0; }
+  .progress-fill { background: linear-gradient(90deg, #0078d4, #00b4d8); border-radius: 8px; height: 10px; transition: width 0.5s; }
+  .study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+  .study-card { background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 10px; padding: 18px; cursor: pointer; transition: all 0.2s; }
+  .study-card:hover { border-color: #0078d4; transform: translateY(-2px); }
+  .study-card.done { border-color: #28a745; opacity: 0.7; }
+  .study-card.done h4 { text-decoration: line-through; }
+  .study-card h4 { color: #5dade2; font-size: 0.95rem; margin-bottom: 6px; }
+  .study-card p { color: #8899aa; font-size: 0.8rem; }
+  .study-card .weight { color: #d8a05d; font-size: 0.75rem; margin-top: 8px; }
+  
+  /* Comparison */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .version { padding: 12px 18px; border-radius: 8px; margin: 6px 0; font-size: 0.85rem; }
+  .version-title { font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+  
+  /* Accordion details */
+  summary { cursor: pointer; color: #5dade2; font-size: 0.9rem; padding: 8px 0; }
+  details { margin: 8px 0; }
+  details[open] { padding-bottom: 10px; }
+  
+  @media(max-width: 768px) {
+    .header, .nav, .main { padding-left: 15px; padding-right: 15px; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span style="font-size:1.8rem">📊</span>
+  <div>
+    <h1>SAP IBP Learning Hub</h1>
+    <div class="subtitle">Supply Planning &bull; Functional Consultant Guide &bull; Certification Prep</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="showSection('overview', this)">🧭 Overview</button>
+  <button onclick="showSection('supply', this)">🔄 Supply Planning</button>
+  <button onclick="showSection('keyfigures', this)">📑 Key Figures</button>
+  <button onclick="showSection('config', this)">⚙️ Configuration</button>
+  <button onclick="showSection('compare', this)">⚖️ Compare</button>
+  <button onclick="showSection('cert', this)">📝 Cert Prep</button>
+  <button onclick="showSection('tips', this)">💡 Pro Tips</button>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div id="overview" class="section active">
+    <div class="card">
+      <h2>🧭 SAP IBP — Module Overview</h2>
+      <p style="color:#8899aa; margin-bottom:16px">SAP Integrated Business Planning (IBP) is a cloud-based supply chain planning suite built on SAP HANA. It unifies demand, supply, inventory, and financial planning in one platform.</p>
+      
+      <div class="flow">
+        <div class="flow-box"><div class="icon">📈</div><div class="label">Demand</div><div class="desc">Forecast & Sensing</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">⚡</div><div class="label">Inventory</div><div class="desc">Safety Stock & Optimize</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">🏭</div><div class="label">Supply</div><div class="desc">Plan & Produce</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">🚚</div><div class="label">Response</div><div class="desc">Fulfill & Allocate</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">📊</div><div class="label">S&OP</div><div class="desc">Integrated Review</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏗️ IBP Architecture — Key Terms</h2>
+      <table>
+        <tr><th>Concept</th><th>What it means</th><th>Analogy</th></tr>
+        <tr><td><strong>Planning Area</strong></td><td>The main container — defines all attributes, key figures, time settings</td><td>Like a database schema</td></tr>
+        <tr><td><strong>Planning Levels</strong></td><td>Granularity where data lives (e.g., Week-Plant-SKU)</td><td>Like GROUP BY in SQL</td></tr>
+        <tr><td><strong>Key Figures (KFs)</strong></td><td>Numeric values at intersections of attributes</td><td>Like cells in a pivot table</td></tr>
+        <tr><td><strong>Attributes</strong></td><td>Dimensions — Product, Location, Customer, Time</td><td>Like columns in Excel</td></tr>
+        <tr><td><strong>Planning Operators</strong></td><td>Algorithms: Forecasting, Heuristics, Optimizer</td><td>Like functions that process data</td></tr>
+        <tr><td><strong>Time Profile</strong></td><td>Defines time granularity (day/week/month/quarter/year)</td><td>The calendar backbone</td></tr>
+        <tr><td><strong>Profile</strong></td><td>Controls what users see/edit in UI</td><td>Like view permissions</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>☁️ Why Cloud — IBP vs Legacy APO</h2>
+      <table>
+        <tr><th>Feature</th><th>SAP APO (Old)</th><th>SAP IBP (New)</th></tr>
+        <tr><td>Deployment</td><td>On-premise</td><td>Cloud (SAP BTP)</td></tr>
+        <tr><td>Database</td><td>Any</td><td>SAP HANA only</td></tr>
+        <tr><td>UI</td><td>SAP GUI / Excel</td><td>Excel Add-in + Fiori</td></tr>
+        <tr><td>Memory</td><td>Limited</td><td>Massive (HANA in-memory)</td></tr>
+        <tr><td>AI/ML</td><td>No</td><td>Built-in</td></tr>
+        <tr><td>Updates</td><td>Manual</td><td>Quarterly automatic</td></tr>
+        <tr><td>Cost</td><td>High maintenance</td><td>Subscription model</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- SUPPLY PLANNING -->
+  <div id="supply" class="section">
+    <div class="card">
+      <h2>🔄 Supply Planning Flow</h2>
+      <div class="flow">
+        <div class="flow-box"><div class="icon">🎯</div><div class="label">Demand Signal</div><div class="desc">Forecast + Actuals</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">🔍</div><div class="label">Unconstrained Plan</div><div class="desc">Theoretical capacity</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">⚠️</div><div class="label">Gap Analysis</div><div class="desc">Identify shortages</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">🔒</div><div class="label">Constrained Plan</div><div class="desc">Realistic output</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="icon">✅</div><div class="label">CTP / Allocation</div><div class="desc">Promise to deliver</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Supply Planning Types</h2>
+      <table>
+        <tr><th>Type</th><th>When to Use</th><th>Output</th></tr>
+        <tr><td><strong>Unconstrained Heuristic</strong></td><td>Quick what-if analysis</td><td>Shows demand vs theoretical supply — no capacity limits</td></tr>
+        <tr><td><strong>Constrained Heuristic</strong></td><td>Capacity-limited planning</td><td>Respects capacity, uses priority rules</td></tr>
+        <tr><td><strong>S&OP Optimizer</strong></td><td>Gold-standard plan</td><td>Minimizes cost, maximizes service — multi-objective</td></tr>
+        <tr><td><strong>MRP</strong></td><td>Material requirements</td><td>BOM explosion, dependent demand</td></tr>
+        <tr><td><strong>DDMRP</strong></td><td>Demand-driven replenishment</td><td>Buffer zones (red/yellow/green)</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>⚖️ Heuristic vs Optimizer — Deep Dive</h2>
+      <div class="compare-grid">
+        <div>
+          <div class="version-title" style="color:#5dade2">Heuristic</div>
+          <div class="version" style="background:#0d2137;border-left:3px solid #5dade2">✅ Fast execution (seconds)</div>
+          <div class="version" style="background:#0d2137;border-left:3px solid #5dade2">✅ Simple setup</div>
+          <div class="version" style="background:#0d2137;border-left:3px solid #5dade2">✅ Good for quick simulations</div>
+          <div class="version" style="background:#2d1515;border-left:3px solid #d85d5d">❌ No cost optimization</div>
+          <div class="version" style="background:#2d1515;border-left:3px solid #d85d5d">❌ Priority-based only</div>
+          <div class="version" style="background:#2d1515;border-left:3px solid #d85d5d">❌ May not find best solution</div>
+        </div>
+        <div>
+          <div class="version-title" style="color:#5dd8a0">Optimizer</div>
+          <div class="version" style="background:#0d2d15;border-left:3px solid #5dd8a0">✅ Cost minimization</div>
+          <div class="version" style="background:#0d2d15;border-left:3px solid #5dd8a0">✅ Multi-objective (cost + service)</div>
+          <div class="version" style="background:#0d2d15;border-left:3px solid #5dd8a0">✅ Finds optimal solution</div>
+          <div class="version" style="background:#2d1515;border-left:3px solid #d85d5d">❌ Slower (minutes)</div>
+          <div class="version" style="background:#2d1515;border-left:3px solid #d85d5d">❌ Complex configuration</div>
+          <div class="version" style="background:#2d1515;border-left:3px solid #d85d5d">❌ Needs clean master data</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔗 Integration Points</h2>
+      <table>
+        <tr><th>Integration</th><th>Direction</th><th>Purpose</th></tr>
+        <tr><td>IBP → S/4HANA</td><td>Outbound</td><td>Send planned orders, purchase requisitions</td></tr>
+        <tr><td>S/4HANA → IBP</td><td>Inbound</td><td>Actuals, stock levels, BOMs, routings</td></tr>
+        <tr><td>IBP → CPI-DS / Datasphere</td><td>Both</td><td>Data integration middleware</td></tr>
+        <tr><td>IBP → CTP</td><td>Real-time</td><td>Capable-to-Promise checks during sales orders</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- KEY FIGURES -->
+  <div id="keyfigures" class="section">
+    <div class="card">
+      <h2>📑 Key Figure Explorer</h2>
+      <p style="color:#8899aa; margin-bottom:14px">Filter by module or type to find key figures. Click a row for details.</p>
+      <div class="filter-row">
+        <input type="text" id="kfSearch" placeholder="Search key figures..." oninput="filterKFs()">
+        <select id="kfModule" onchange="filterKFs()">
+          <option value="">All Modules</option>
+          <option value="demand">Demand</option>
+          <option value="supply">Supply</option>
+          <option value="inventory">Inventory</option>
+          <option value="sop">S&OP</option>
+        </select>
+        <select id="kfType" onchange="filterKFs()">
+          <option value="">All Types</option>
+          <option value="input">Input</option>
+          <option value="calc">Calculation</option>
+          <option value="output">Output/Result</option>
+        </select>
+      </div>
+      <table id="kfTable">
+        <tr><th>Key Figure</th><th>Module</th><th>Type</th><th>Description</th></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONFIGURATION -->
+  <div id="config" class="section">
+    <div class="card">
+      <h2>⚙️ Planning Area Configuration — Step by Step</h2>
+      
+      <details open>
+        <summary><strong>Step 1: Define Time Profile</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• Set base planning level (usually Week or Month)</p>
+          <p>• Define hierarchy: Day → Week → Month → Quarter → Year</p>
+          <p>• Set fiscal year variant if needed</p>
+          <p>• This is the backbone — everything else depends on it</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><strong>Step 2: Define Attributes (Master Data Types)</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• <strong>Product:</strong> PRODID, PRODFAMILY, PRODCATEGORY</p>
+          <p>• <strong>Location:</strong> LOCID, LOCTYPE (Plant, DC, Supplier)</p>
+          <p>• <strong>Customer:</strong> CUSTID, CUSTGROUP, REGION</p>
+          <p>• Define compound attributes (e.g., LOCID + LOCTYPE together)</p>
+          <p>• Set attribute relationships (hierarchies)</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><strong>Step 3: Define Key Figures</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• Assign each KF to a planning level</p>
+          <p>• Set aggregation/disaggregation behavior</p>
+          <p>• Define input vs calculated vs output</p>
+          <p>• Set units of measure</p>
+          <p>• Configure calculations (e.g., REVENUE = QTY × PRICE)</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><strong>Step 4: Define Planning Levels</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• Combinations of attributes at different granularities</p>
+          <p>• Example: Week-Plant-SKU (detailed) → Month-Category-Region (aggregated)</p>
+          <p>• KFs are stored at specific planning levels</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><strong>Step 5: Configure Planning Operators</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• Forecasting (for Demand)</p>
+          <p>• Inventory Optimization</p>
+          <p>• S&OP Heuristic / Optimizer</p>
+          <p>• MRP</p>
+          <p>• Each operator reads input KFs and writes to output KFs</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><strong>Step 6: Set Up Profiles & Access</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• Create planning views in Excel Add-in</p>
+          <p>• Define user profiles (who sees what)</p>
+          <p>• Set write access per KF per profile</p>
+          <p>• Configure Fiori app assignments</p>
+        </div>
+      </details>
+
+      <details>
+        <summary><strong>Step 7: Data Integration</strong></summary>
+        <div style="padding:10px 0 10px 20px; color:#8899aa">
+          <p>• Use SAP CPI-DS or SAP Datasphere</p>
+          <p>• Map source fields → IBP attributes/KFs</p>
+          <p>• Schedule recurring data loads</p>
+          <p>• Validate with data quality reports</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>📊 Key Figure Aggregation Behavior</h2>
+      <table>
+        <tr><th>Aggregation Type</th><th>Example</th><th>Behavior</th></tr>
+        <tr><td><strong>SUM</strong></td><td>Sales Quantity</td><td>Adds up from SKU → Category</td></tr>
+        <tr><td><strong>AVG</strong></td><td>Price</td><td>Averages across children</td></tr>
+        <tr><td><strong>MIN</strong></td><td>Safety Stock</td><td>Takes minimum value</td></tr>
+        <tr><td><strong>MAX</strong></td><td>Lead Time</td><td>Takes maximum value</td></tr>
+        <tr><td><strong>LAST</strong></td><td>Status</td><td>Takes last non-null value</td></tr>
+        <tr><td><strong>NONE</strong></td><td>Ratio</td><td>Cannot aggregate — stays at base level</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div id="compare" class="section">
+    <div class="card">
+      <h2>⚖️ IBP vs APO PP/DS — Migration Cheat Sheet</h2>
+      <table>
+        <tr><th>Concept</th><th>APO PP/DS</th><th>SAP IBP Supply</th></tr>
+        <tr><td>Planning Engine</td><td>LiveCache / PP Heuristics</td><td>HANA-optimized Heuristic / Optimizer</td></tr>
+        <tr><td>BOM Explosion</td><td>Product Heuristic</td><td>MRP Operator</td></tr>
+        <tr><td>Capacity Planning</td><td>Detailed Scheduling (DS)</td><td>Finite/Infinite in Heuristic or Optimizer</td></tr>
+        <tr><td>Production Data Structures (PDS)</td><td>PDS in APO</td><td>Not needed — simplified in IBP</td></tr>
+        <tr><td>CTPPROFILE</td><td>Product-Dependent Planning</td><td>Simplified in IBP</td></tr>
+        <tr><td>Order-based</td><td>SNP/PP orders</td><td>Unconstrained/Constrained plan</td></tr>
+        <tr><td>Deployment</td><td>Deployment Heuristic</td><td>Supply Operator output</td></tr>
+        <tr><td>Integration</td><td>CIF (Core Interface)</td><td>CPI-DS / SAP Datasphere</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>⚖️ Heuristic vs Optimizer vs MRP</h2>
+      <table>
+        <tr><th>Criteria</th><th>Heuristic</th><th>Optimizer</th><th>MRP</th></tr>
+        <tr><td>Speed</td><td>⚡ Fast</td><td>🐢 Slow</td><td>⚡ Fast</td></tr>
+        <tr><td>Cost-based</td><td>❌</td><td>✅</td><td>❌</td></tr>
+        <tr><td>Capacity constraints</td><td>Basic</td><td>Advanced</td><td>Basic</td></tr>
+        <tr><td>BOM support</td><td>❌</td><td>❌</td><td>✅</td></tr>
+        <tr><td>Multi-objective</td><td>❌</td><td>✅</td><td>❌</td></tr>
+        <tr><td>Best for</td><td>Quick simulations</td><td>Final S&OP plan</td><td>Material requirements</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- CERT PREP -->
+  <div id="cert" class="section">
+    <div class="card">
+      <h2>📝 SAP IBP Certification Study Tracker (C_IBP_2308)</h2>
+      <p style="color:#8899aa; margin-bottom:16px">Click topics to mark as done. Progress saves automatically in your browser.</p>
+      
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:#8899aa">
+          <span>Overall Progress</span>
+          <span id="overallProgress">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="overallBar" style="width:0%"></div></div>
+      </div>
+
+      <h3>Planning Area Configuration <span class="tag tag-blue">25-30%</span></h3>
+      <div class="study-grid" id="cert1"></div>
+
+      <h3>Demand Planning <span class="tag tag-blue">15-20%</span></h3>
+      <div class="study-grid" id="cert2"></div>
+
+      <h3>Supply Planning <span class="tag tag-blue">20-25%</span></h3>
+      <div class="study-grid" id="cert3"></div>
+
+      <h3>Integration & Data Management <span class="tag tag-blue">15-20%</span></h3>
+      <div class="study-grid" id="cert4"></div>
+
+      <h3>Response & Analytics <span class="tag tag-blue">10-15%</span></h3>
+      <div class="study-grid" id="cert5"></div>
+    </div>
+  </div>
+
+  <!-- PRO TIPS -->
+  <div id="tips" class="section">
+    <div class="card">
+      <h2>💡 Functional Consultant Pro Tips</h2>
+      
+      <h3>Excel Add-in Survival</h3>
+      <table>
+        <tr><th>Tip</th><th>Why it matters</th></tr>
+        <tr><td>Use <strong>Profiles</strong> to limit visible KFs</td><td>Users get overwhelmed by 100+ columns</td></tr>
+        <tr><td>Set <strong>default filters</strong> in views</td><td>Prevents loading millions of rows</td></tr>
+        <tr><td>Use <strong>F4 help</strong> for attribute filtering</td><td>Faster than typing manually</td></tr>
+        <tr><td><strong>Refresh</strong> before saving</td><td>Avoids overwriting others' changes</td></tr>
+        <tr><td>Use <strong>Alerts</strong> for exception management</td><td>Don't make users scan thousands of rows</td></tr>
+      </table>
+
+      <h3>Master Data — The #1 Project Killer</h3>
+      <table>
+        <tr><th>Issue</th><th>Impact</th><th>Fix</th></tr>
+        <tr><td>Duplicate products</td><td>Double-counted demand</td><td>Data cleansing before go-live</td></tr>
+        <tr><td>Missing BOMs</td><td>MRP can't explode</td><td>Validate BOM completeness</td></tr>
+        <tr><td>Wrong lead times</td><td>Late/early procurement</td><td>Source from S/4, not manual entry</td></tr>
+        <tr><td>Inactive locations</td><td>Ghost supply plans</td><td>Regular master data audit</td></tr>
+      </table>
+
+      <h3>Interview / Project Must-Knows</h3>
+      <table>
+        <tr><th>Question</th><th>Strong Answer</th></tr>
+        <tr><td>How do you handle capacity constraints?</td><td>"Heuristic for finite capacity, Optimizer for cost-optimal constrained plan"</td></tr>
+        <tr><td>Difference between CTP and ATP?</td><td>"ATP = available stock check. CTP = considers capacity + materials + production time"</td></tr>
+        <tr><td>How to disaggregate a monthly forecast to weekly?</td><td>"Use historical weekly proportions or custom disaggregation KF"</td></tr>
+        <tr><td>What is a planning operator?</td><td>"Algorithm that reads input KFs, processes them, writes output KFs"</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>🆕 What's New in SAP IBP (2024-2025)</h2>
+      <table>
+        <tr><th>Feature</th><th>Description</th></tr>
+        <tr><td><strong>AI/ML Demand Sensing</strong></td><td>Real-time demand signal processing using ML models</td></tr>
+        <tr><td><strong>Sustainability Tracking</strong></td><td>Carbon footprint in supply planning decisions</td></tr>
+        <tr><td><strong>IBP in S/4HANA Cloud</strong></td><td>Embedded IBP capabilities directly in S/4</td></tr>
+        <tr><td><strong>Enhanced Fiori UX</strong></td><td>Role-based apps replacing Excel for some scenarios</td></tr>
+        <tr><td><strong>Datasphere Integration</strong></td><td>Unified data layer replacing CPI-DS for some use cases</td></tr>
+        <tr><td><strong>Scenario Planning</strong></td><td>Better what-if with side-by-side scenario comparison</td></tr>
+        <tr><td><strong>Control Tower</strong></td><td>Real-time supply chain monitoring with AI alerts</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const keyFigures = [
+  { name: "SALESQTY", module: "demand", type: "input", desc: "Actual sales quantity from source system" },
+  { name: "DEMANDQTY", module: "demand", type: "output", desc: "Forecasted demand quantity from forecasting operator" },
+  { name: "DEMANDPLANQTY", module: "demand", type: "calc", desc: "Consensus demand plan after manual adjustments" },
+  { name: "SAFETYSTOCKQTY", module: "inventory", type: "output", desc: "Calculated safety stock from inventory optimization" },
+  { name: "INVENTORYQTY", module: "inventory", type: "calc", desc: "Projected inventory level (receipts - issues)" },
+  { name: "INVENTORYTARGET", module: "inventory", type: "input", desc: "Target inventory level set by planner" },
+  { name: "TOTALRECEIPTSQTY", module: "supply", type: "calc", desc: "Sum of all receipts (production + transport + procurement)" },
+  { name: "PRODUCTIONQTY", module: "supply", type: "output", desc: "Planned production quantity from supply operator" },
+  { name: "TRANSPORTQTY", module: "supply", type: "output", desc: "Planned inter-facility transfer quantity" },
+  { name: "CONSTRAINEDDEMANDQTY", module: "supply", type: "output", desc: "Demand that can be fulfilled after capacity constraints" },
+  { name: "EXCESSCAPACITY", module: "supply", type: "calc", desc: "Unused capacity at a resource" },
+  { name: "CAPACITYUSED", module: "supply", type: "calc", desc: "Capacity consumed by production" },
+  { name: "TOTALDEMAND", module: "sop", type: "calc", desc: "Total demand across all channels for S&OP review" },
+  { name: "TOTALSUPPLY", module: "sop", type: "calc", desc: "Total supply capacity for S&OP review" },
+  { name: "REVENUE", module: "sop", type: "calc", desc: "Revenue = Quantity × Price" },
+  { name: "MARGIN", module: "sop", type: "calc", desc: "Profit margin per unit or total" },
+  { name: "SERVICELEVEL", module: "sop", type: "calc", desc: "Percentage of demand fulfilled on time" },
+  { name: "FORECASTERROR", module: "demand", type: "calc", desc: "MAPE / bias measurement of forecast accuracy" },
+  { name: "SAFETYSUPPLY", module: "supply", type: "output", desc: "Supply generated to cover safety stock requirements" },
+  { name: "PROCUREMENTQTY", module: "supply", type: "output", desc: "Planned procurement from suppliers" },
+];
+
+const certTopics = {
+  cert1: [
+    { t: "Time Profile configuration", d: "Base level, hierarchy, fiscal year" },
+    { t: "Attribute definition & compound attributes", d: "Product, Location, Customer types" },
+    { t: "Planning Levels", d: "Granularity combinations" },
+    { t: "Key Figure configuration", d: "Aggregation, calculations, UoM" },
+    { t: "Planning Area activation", d: "How activation works, versioning" },
+    { t: "User Profiles & Access", d: "Excel views, Fiori roles" },
+  ],
+  cert2: [
+    { t: "Statistical Forecasting", d: "Best-fit models, forecast profiles" },
+    { t: "Demand Sensing", d: "Short-term ML-based adjustments" },
+    { t: "Demand Planning process", d: "Collaborative demand review" },
+    { t: "Forecast Error KPIs", d: "MAPE, bias, WMAPE" },
+    { t: "Disaggregation methods", d: "Top-down, bottom-up, middle-out" },
+  ],
+  cert3: [
+    { t: "Unconstrained vs Constrained planning", d: "When to use each" },
+    { t: "Heuristic planning", d: "Priority rules, finite/infinite" },
+    { t: "Optimizer planning", d: "Cost minimization, constraints" },
+    { t: "MRP in IBP", d: "BOM explosion, dependent demand" },
+    { t: "DDMRP basics", d: "Buffer zones, decoupled lead time" },
+    { t: "CTP (Capable-to-Promise)", d: "Real-time availability check" },
+  ],
+  cert4: [
+    { t: "CPI-DS integration", d: "Data loading, mapping" },
+    { t: "SAP Datasphere", d: "Modern data integration" },
+    { t: "Master data loading", d: "Products, locations, BOMs" },
+    { t: "Transactional data loading", d: "Actuals, orders, stock" },
+    { t: "Integration with S/4HANA", d: "Planned orders, procurement" },
+  ],
+  cert5: [
+    { t: "Response Management", d: "Order allocation, prioritization" },
+    { t: "Analytics & Dashboards", d: "Fiori analytical apps" },
+    { t: "Alerts & Exception Management", d: "Threshold-based alerts" },
+    { t: "S&OP Process", d: "Integrated business planning cycle" },
+    { t: "Control Tower", d: "Supply chain visibility" },
+  ],
+};
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function filterKFs() {
+  const search = document.getElementById('kfSearch').value.toLowerCase();
+  const mod = document.getElementById('kfModule').value;
+  const typ = document.getElementById('kfType').value;
+  const rows = keyFigures.filter(kf => {
+    const matchSearch = kf.name.toLowerCase().includes(search) || kf.desc.toLowerCase().includes(search);
+    const matchMod = !mod || kf.module === mod;
+    const matchType = !typ || kf.type === typ;
+    return matchSearch && matchMod && matchType;
+  });
+  const tbody = rows.map(kf => `<tr>
+    <td><strong>${kf.name}</strong></td>
+    <td><span class="tag tag-blue">${kf.module}</span></td>
+    <td><span class="tag ${kf.type==='input'?'tag-green':kf.type==='output'?'tag-orange':'tag-blue'}">${kf.type}</span></td>
+    <td>${kf.desc}</td>
+  </tr>`).join('');
+  document.getElementById('kfTable').innerHTML = '<tr><th>Key Figure</th><th>Module</th><th>Type</th><th>Description</th></tr>' + tbody;
+}
+
+function loadCert() {
+  Object.keys(certTopics).forEach(cat => {
+    const container = document.getElementById(cat);
+    container.innerHTML = certTopics[cat].map((topic, i) => {
+      const id = cat + '_' + i;
+      const done = localStorage.getItem(id) === 'done';
+      return `<div class="study-card ${done?'done':''}" onclick="toggleDone('${id}')">
+        <h4>${topic.t}</h4>
+        <p>${topic.d}</p>
+      </div>`;
+    }).join('');
+  });
+  updateProgress();
+}
+
+function toggleDone(id) {
+  if (localStorage.getItem(id) === 'done') {
+    localStorage.removeItem(id);
+  } else {
+    localStorage.setItem(id, 'done');
+  }
+  loadCert();
+}
+
+function updateProgress() {
+  const all = Object.values(certTopics).flat();
+  let done = 0;
+  Object.keys(certTopics).forEach((cat, ci) => {
+    certTopics[cat].forEach((_, i) => {
+      if (localStorage.getItem(cat + '_' + i) === 'done') done++;
+    });
+  });
+  const pct = Math.round((done / all.length) * 100);
+  document.getElementById('overallProgress').textContent = pct + '%';
+  document.getElementById('overallBar').style.width = pct + '%';
+}
+
+// Init
+filterKFs();
+loadCert();
+</script>
+</body>
+</html>
